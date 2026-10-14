@@ -1367,7 +1367,7 @@ class Api::V1::AuthControllerTest < ActionDispatch::IntegrationTest
     assert_not user.reload.ai_enabled
   end
 
-  test "mobile SSO onboarding via invitation shares existing family accounts when family shares by default" do
+  test "mobile SSO onboarding via invitation preserves account boundaries" do
     family = families(:dylan_family)
     family.update!(default_account_sharing: "shared")
     invitation = family.invitations.create!(
@@ -1402,6 +1402,7 @@ class Api::V1::AuthControllerTest < ActionDispatch::IntegrationTest
     assert_equal "https://test.example.com", invitee.oidc_identities.sole.issuer
     assert_equal family.accounts.pluck(:id).sort,
       AccountShare.where(user: invitee).pluck(:account_id).sort
+    assert_equal "member", invitee.membership_for(family).role
   end
 
   test "mobile SSO cannot use a cached linking code after its identity is removed" do

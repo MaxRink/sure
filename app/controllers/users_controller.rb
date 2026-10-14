@@ -30,7 +30,11 @@ class UsersController < ApplicationController
       # Lives in the preferences JSON, written under a row lock so concurrent
       # preference writes aren't lost, rather than through update below.
       @user.update_show_balance_updates(user_params[:show_balance_updates]) if user_params.key?(:show_balance_updates)
-      if @user.update(user_params.except(:redirect_to, :delete_profile_image, :show_balance_updates))
+      permitted_params = user_params
+      family_attributes = permitted_params.delete(:family_attributes)
+      Current.family.update!(family_attributes.except(:id)) if family_attributes.present?
+
+      if @user.update(permitted_params.except(:redirect_to, :delete_profile_image, :show_balance_updates))
         @user.profile_image.purge if should_purge_profile_image?
 
         # Add a special notice if AI was just enabled or disabled
@@ -118,7 +122,7 @@ class UsersController < ApplicationController
 
     def user_params
       family_attrs = [ :name, :currency, :country, :date_format, :timezone, :locale, :month_start_day, :id ]
-      if Current.user.admin?
+      if Current.user.admin_for?(Current.family)
         family_attrs.push(:personal_budgets, :household_budget_enabled, :investment_contributions_as_spending, :manual_reconciliation) # Needed for updating existing family
         family_attrs.push(:moniker, :default_account_sharing)
         family_attrs << { enabled_currencies: [] }
@@ -154,7 +158,7 @@ class UsersController < ApplicationController
     end
 
     def ensure_admin
-      return true if Current.user.admin?
+      return true if Current.user.admin_for?(Current.family)
 
       redirect_to settings_profile_path, alert: I18n.t("users.reset.unauthorized")
       false

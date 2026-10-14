@@ -107,6 +107,6 @@ class Invitation < ApplicationRecord
     end
 
     def inviter_is_admin
-      inviter.admin?
+      inviter.admin_for?(family)
     end
 end

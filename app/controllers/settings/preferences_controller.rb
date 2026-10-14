@@ -3,7 +3,7 @@ class Settings::PreferencesController < ApplicationController
 
   def show
     @user = Current.user
-    @family_members = Current.family.users.where.not(id: @user.id).where(active: true)
+    @family_members = Current.family.members.where.not(id: @user.id).where(active: true)
     @budget_shares = @user.budget_shares_given.index_by(&:viewer_id)
     if @user.preview_features_enabled?
       @web_push_public_key = WebPush::Client.vapid[:public_key] if WebPush::Client.configured?

@@ -1,4 +1,4 @@
-<% if Current.user.admin? %>
+<% if Current.user.admin_for?(Current.family) %>
   <% if @market_data_refreshable %>
     <% warning = t("settings.hostings.show.clear_cache_warning") %>
     <% confirm_body = t("settings.hostings.show.confirm_clear_cache.body") %>
