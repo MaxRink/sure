@@ -47,7 +47,7 @@ class WeeklyCleanup::ChatCreator
     # categories, and amounts that members (or guests) must not see.
     # Deactivated users and admins with AI turned off don't get a chat.
     def admins
-      family.users.select { |user| user.admin? && user.active? && user.ai_enabled? }
+      family.members.select { |user| user.admin_for?(family) && user.active? && user.ai_enabled? }
     end
 
     # Returns nil when any detector raised, so a partial scan is never

@@ -310,7 +310,9 @@ module Api
         )
 
         if invitation.present?
-          # Accept the pending invitation: join the existing family
+          # Accept the pending invitation: the initial home family is the
+          # invitation family; membership records make later multi-family
+          # invitations safe without moving owned data.
           user.family_id = invitation.family_id
           user.role = invitation.role
         else

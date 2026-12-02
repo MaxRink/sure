@@ -181,6 +181,20 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("invitations.create.failure"), flash[:alert]
   end
 
+  test "a home admin who is only a member of the active family cannot bulk invite" do
+    other = families(:empty)
+    @admin.family_memberships.create!(family: other, role: "member")
+    patch settings_family_url(other)
+
+    get bulk_new_invitations_url
+    assert_redirected_to settings_profile_path
+
+    assert_no_difference("Invitation.count") do
+      post bulk_create_invitations_url, params: { bulk_invitation: { emails: "someone@example.com", role: "member" } }
+    end
+    assert_redirected_to settings_profile_path
+  end
+
   test "should get bulk_new" do
     get bulk_new_invitations_url
     assert_response :success

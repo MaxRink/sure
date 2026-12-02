@@ -11,6 +11,22 @@ class AccountPolicyTest < ActiveSupport::TestCase
     )
   end
 
+  test "home admin is not an admin in a guest or member family context" do
+    other_account = Account.new(family: families(:empty))
+    membership = @owner.family_memberships.find_or_initialize_by(family: families(:empty))
+    membership.update!(role: "guest")
+    assert_not AccountPolicy.new(@owner, other_account).create?
+
+    membership.update!(role: "member")
+    assert_not AccountPolicy.new(@owner, other_account).create?
+  end
+
+  test "a family admin may create accounts in that family" do
+    other_account = Account.new(family: families(:empty))
+    @owner.family_memberships.find_or_initialize_by(family: families(:empty)).update!(role: "admin")
+    assert AccountPolicy.new(@owner, other_account).create?
+  end
+
   test "owner may update and annotate" do
     assert_tiers @owner, update: true, annotate: true
   end

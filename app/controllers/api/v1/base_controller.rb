@@ -30,6 +30,7 @@ class Api::V1::BaseController < ApplicationController
   around_action :switch_timezone
   before_action :check_api_key_rate_limit
   before_action :log_api_access
+  before_action :select_requested_family
 
 
 
@@ -379,6 +380,27 @@ class Api::V1::BaseController < ApplicationController
         ip_address: request.ip
       )
       Current.session.active_impersonator_session = nil
+    end
+
+    def select_requested_family
+      return unless current_resource_owner
+      requested = request.headers["X-Sure-Family-Id"].presence
+      return if requested.blank?
+
+      family = Family.find_by(id: requested)
+      unless family && current_resource_owner.member_of?(family)
+        render_json({ error: "forbidden", message: "User is not a member of the requested family" }, status: :forbidden)
+        return
+      end
+      @requested_family = family
+      Current.select_family!(family)
+    end
+
+    # The family selected with X-Sure-Family-Id, else the home family. Most
+    # endpoints still act on current_resource_owner.family (the home family);
+    # check admin rights against the family the endpoint actually acts on.
+    def requested_family
+      @requested_family || current_resource_owner&.family
     end
 
     # Check if AI features are enabled for the current user
