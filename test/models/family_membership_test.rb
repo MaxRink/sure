@@ -63,4 +63,52 @@ class FamilyMembershipTest < ActiveSupport::TestCase
     assert_equal "admin", @user.role
     assert_equal "guest", @user.membership_for(@other).role
   end
+
+  test "an invitation adds a membership only when the invited user accepts it" do
+    invitation = invite(@user, role: "guest")
+
+    assert_includes FamilyMembership.pending_invitations_for(@user), invitation
+    assert_not @user.member_of?(@other), "no membership before acceptance"
+
+    assert FamilyMembership.accept_invitation(invitation, @user)
+
+    assert_equal "guest", @user.membership_for(@other).role
+    assert_equal @home.id, @user.reload.family_id
+    assert_equal "member", @user.role
+    assert invitation.reload.accepted_at.present?
+    assert_empty FamilyMembership.pending_invitations_for(@user)
+  end
+
+  test "an invitation cannot be accepted twice, by another user, or after it expired" do
+    invitation = invite(@user)
+    other_user = users(:family_admin)
+
+    assert_not FamilyMembership.accept_invitation(invitation, other_user)
+    assert_not other_user.member_of?(@other)
+
+    assert FamilyMembership.accept_invitation(invitation, @user)
+    assert_no_difference("FamilyMembership.count") do
+      assert_not FamilyMembership.accept_invitation(invitation.reload, @user)
+    end
+
+    expired = invite(users(:family_admin))
+    expired.update_columns(expires_at: 1.minute.ago)
+    assert_not FamilyMembership.accept_invitation(expired, users(:family_admin))
+  end
+
+  test "an invitation is refused once its inviter is no longer an admin of the family" do
+    invitation = invite(@user)
+    invitation.inviter.family_memberships.find_or_initialize_by(family: @other).update!(role: "member")
+
+    assert_not FamilyMembership.accept_invitation(invitation, @user)
+    assert_not @user.member_of?(@other)
+  end
+
+  private
+
+    def invite(user, role: "member")
+      inviter = users(:empty)
+      inviter.family_memberships.find_or_create_by!(family: @other) { |m| m.role = "admin" }
+      @other.invitations.create!(email: user.email, role: role, inviter: inviter)
+    end
 end

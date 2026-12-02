@@ -5,6 +5,7 @@ class Settings::FamiliesController < ApplicationController
 
   def index
     @families = Current.user.families.order(:name, :id)
+    @pending_invitations = FamilyMembership.pending_invitations_for(Current.user)
   end
 
   def new
