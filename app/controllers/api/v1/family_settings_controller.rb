@@ -4,7 +4,7 @@ class Api::V1::FamilySettingsController < Api::V1::BaseController
   before_action :ensure_read_scope
 
   def show
-    @family = Current.family
+    @family = requested_family
   end
 
   private

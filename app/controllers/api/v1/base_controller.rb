@@ -383,16 +383,24 @@ class Api::V1::BaseController < ApplicationController
     end
 
     def select_requested_family
-      return unless Current.user
+      return unless current_resource_owner
       requested = request.headers["X-Sure-Family-Id"].presence
       return if requested.blank?
 
       family = Family.find_by(id: requested)
-      unless family && Current.user.member_of?(family)
+      unless family && current_resource_owner.member_of?(family)
         render_json({ error: "forbidden", message: "User is not a member of the requested family" }, status: :forbidden)
         return
       end
+      @requested_family = family
       Current.select_family!(family)
+    end
+
+    # The family selected with X-Sure-Family-Id, else the home family. Most
+    # endpoints still act on current_resource_owner.family (the home family);
+    # check admin rights against the family the endpoint actually acts on.
+    def requested_family
+      @requested_family || current_resource_owner&.family
     end
 
     # Check if AI features are enabled for the current user

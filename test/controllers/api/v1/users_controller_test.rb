@@ -70,6 +70,24 @@ class Api::V1::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "You are not authorized to perform this action", body["message"]
   end
 
+  test "reset checks the admin role of the home family it resets, not of the family header" do
+    member = users(:family_member)
+    other = Family.create!(name: "Member-run family", currency: "USD")
+    FamilyMembership.create!(user: member, family: other, role: "admin")
+    member_key = ApiKey.create!(
+      user: member,
+      name: "Member Header Key",
+      scopes: [ "read_write" ],
+      source: "web",
+      display_key: "test_hdr_#{SecureRandom.hex(8)}"
+    )
+
+    assert_no_enqueued_jobs only: FamilyResetJob do
+      delete "/api/v1/users/reset", headers: api_headers(member_key).merge("X-Sure-Family-Id" => other.id)
+    end
+    assert_response :forbidden
+  end
+
   test "reset enqueues FamilyResetJob and returns 200" do
     assert_enqueued_with(job: FamilyResetJob, args: [ @user.family ]) do
       delete "/api/v1/users/reset", headers: api_headers(@api_key)
