@@ -10,8 +10,13 @@ accepts a family where the authenticated user has a membership. An invalid or
 non-member family returns `403` and never falls back to another user's data.
 
 The migration backfills one membership from every existing home-family link.
-Existing invitations add a membership and preserve the invitee's home family;
-they no longer transfer owned accounts or provider items. The legacy `family`
+Since upstream v2026.11.30 (#4758) an invitation only signs up a new account:
+the invitation family becomes its home family and the membership gets the
+invitation role. An invitation never changes an existing account, so an
+existing user cannot join another family through it; a consent-based join
+flow for existing users is not part of this fork yet. Until then a super
+admin adds such a membership in the Rails console
+(`FamilyMembership.create!(user:, family:, role:)`). The legacy `family`
 association remains available for background jobs and compatibility code.
 
 The intended initial layout is one private family plus two WG families. Keep
