@@ -7,6 +7,26 @@
       <%= link_to "Create family space", new_settings_family_path, class: "btn btn-primary mt-3" %>
     <% end %>
   </div>
+  <% if @pending_invitations.any? %>
+    <div class="divide-y rounded-lg border bg-white" id="family-invitations">
+      <h2 class="p-4 font-medium">Invitations</h2>
+      <% @pending_invitations.each do |invitation| %>
+        <div class="flex flex-wrap items-center justify-between gap-2 p-4">
+          <div>
+            <div class="font-medium"><%= invitation.family.name.presence || "Unnamed family" %></div>
+            <div class="text-sm text-gray-500">
+              Invited as <%= invitation.role %> by <%= invitation.inviter.display_name %>, until <%= l(invitation.expires_at.to_date) %>.
+              Accepting adds this family; your home family and your accounts stay as they are.
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <%= button_to "Accept", accept_settings_family_invitation_path(invitation), class: "btn btn-primary" %>
+            <%= button_to "Decline", settings_family_invitation_path(invitation), method: :delete, class: "btn btn-secondary" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
   <div class="divide-y rounded-lg border bg-white">
     <% @families.each do |family| %>
       <div class="flex items-center justify-between p-4">
