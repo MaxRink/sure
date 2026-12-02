@@ -60,7 +60,7 @@ class SyncSchedule < ApplicationRecord
       if syncable.respond_to?(:manageable_by?)
         syncable.manageable_by?(user)
       else
-        user.admin?
+        user.admin_for?(syncable.try(:family) || Current.family)
       end
     end
   end

@@ -53,7 +53,7 @@
           </div>
         </div>
 
-        <% if Current.user&.admin? %>
+        <% if Current.user&.admin_for?(Current.family) %>
           <div class="flex items-center gap-2">
             <% if truelayer_item.requires_update? || truelayer_item.consent_expiring_soon? || truelayer_item.history_backfill_missed? %>
               <%= render DS::Button.new(

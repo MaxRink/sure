@@ -33,11 +33,11 @@ class InvitationsController < ApplicationController
   BULK_INVITE_ROLES = %w[member guest].freeze
 
   def bulk_new
-    redirect_to settings_profile_path, alert: t("invitations.create.failure") unless Current.user.admin?
+    redirect_to settings_profile_path, alert: t("invitations.create.failure") unless Current.user.admin_for?(Current.family)
   end
 
   def bulk_create
-    unless Current.user.admin?
+    unless Current.user.admin_for?(Current.family)
       flash[:alert] = t("invitations.create.failure")
       redirect_to settings_profile_path
       return

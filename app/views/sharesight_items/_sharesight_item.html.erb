@@ -45,7 +45,7 @@
           </div>
         </div>
 
-        <% if Current.user&.admin? %>
+        <% if Current.user&.admin_for?(Current.family) %>
           <div class="flex items-center gap-2">
             <%= icon(
               "refresh-cw",
@@ -87,7 +87,7 @@
         <% stats = sharesight_item.syncs.ordered.first&.sync_stats || {} %>
         <%= render ProviderSyncSummary.new(stats: stats, provider_item: sharesight_item, show_account_details: visible_accounts.size == sharesight_item.accounts.size) %>
 
-        <% if Current.user&.admin? %>
+        <% if Current.user&.admin_for?(Current.family) %>
           <% if unlinked_count > 0 && sharesight_item.accounts.empty? %>
             <div class="p-4 flex flex-col gap-3 items-center justify-center">
               <p class="text-primary font-medium text-sm"><%= t(".accounts_need_setup") %></p>

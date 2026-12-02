@@ -1577,7 +1577,7 @@ class Family::DataImporter
     # a failure is logged rather than failing an import that has committed.
     def recompute_rollover_chains
       @rollover_user_ids.each do |user_id|
-        owner = user_id && @family.users.find_by(id: user_id)
+        owner = user_id && @family.members.find_by(id: user_id)
         Budget::RolloverCalculator.new(family: @family, user: owner).recompute!
       rescue StandardError => e
         DebugLogEntry.capture(
