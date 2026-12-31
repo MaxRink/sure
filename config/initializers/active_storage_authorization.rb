@@ -73,7 +73,7 @@ Rails.application.config.to_prepare do
         export = attachment.record
         return false if export.nil?
 
-        export.family_id == Current.family&.id && Current.user.admin?
+        export.family_id == Current.family&.id && Current.user.admin_for?(Current.family)
       rescue ActiveRecord::RecordNotFound, NoMethodError
         false
       end
@@ -153,7 +153,7 @@ Rails.application.config.to_prepare do
         export = attachment.record
         return false if export.nil?
 
-        export.family_id == Current.family&.id && Current.user.admin?
+        export.family_id == Current.family&.id && Current.user.admin_for?(Current.family)
       rescue ActiveRecord::RecordNotFound, NoMethodError
         false
       end
