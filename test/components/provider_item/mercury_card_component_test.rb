@@ -34,6 +34,7 @@ class ProviderItem::MercuryCardComponentTest < ActiveSupport::TestCase
   private
     def render_card(options)
       Current.stubs(:user).returns(users(options[:user]))
+      Current.stubs(:family).returns(users(options[:user]).family)
       @item.update_columns(scheduled_for_deletion: true) if options[:deleting]
       @item.class.any_instance.stubs(:sync_error).returns(options[:sync_error]) if options[:sync_error]
       if options[:linked]

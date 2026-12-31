@@ -8,6 +8,7 @@ class ProviderItem::OptInExtrasComponentTest < ActiveSupport::TestCase
   setup do
     @item = lunchflow_items(:one)
     Current.stubs(:user).returns(users(:family_admin))
+    Current.stubs(:family).returns(@item.family)
     I18n.backend.store_translations(:en, lunchflow_items: { lunchflow_item: { requires_update: "Needs new key", update_credentials: "Replace key" } })
   end
 

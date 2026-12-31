@@ -48,11 +48,11 @@ class SureImportTest < ActiveSupport::TestCase
       attach_ndjson({ type: "Tag", data: { id: "tag-1", name: "Queued tag", color: "#222222" } }.to_json)
       @import.publish_later(user: member)
       original = member.attributes.slice("role", "active")
-      member.update_columns(change)
+      member.update!(change)
 
       assert_no_difference("Tag.count") { perform_enqueued_jobs(only: ImportJob) }
       assert @import.reload.failed?
-      member.update_columns(original)
+      member.update!(original)
     end
   end
 

@@ -927,10 +927,17 @@ class ImportSessionTest < ActiveSupport::TestCase
     # Yields each way a member stops being able to change the family's settings,
     # and undoes it afterwards.
     def each_loss_of_settings_access(user)
-      original = user.attributes.slice("family_id", "active", "role")
-      { left: { family_id: families(:empty).id }, deactivated: { active: false }, guest: { role: "guest" } }.each do |name, change|
-        yield name, -> { user.update_columns(change) }
-        user.update_columns(original)
+      original = user.attributes.slice("active", "role")
+      membership = user.membership_for(user.family)
+      {
+        left: -> { membership.delete; user.update_columns(family_id: families(:empty).id) },
+        deactivated: -> { user.update!(active: false) },
+        guest: -> { user.update!(role: "guest") }
+      }.each do |name, change|
+        yield name, change
+        user.update_columns(family_id: membership.family_id)
+        FamilyMembership.insert(membership.attributes) unless FamilyMembership.exists?(membership.id)
+        user.update!(original)
       end
     end
 

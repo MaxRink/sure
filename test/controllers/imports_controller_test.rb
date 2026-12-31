@@ -1154,12 +1154,12 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
       import.generate_rows_from_csv
       import.reload.sync_mappings(user: member)
       post publish_import_url(import)
-      member.update_columns(role: "guest")
+      member.update!(role: "guest")
       Current.reset
 
       assert_no_difference("Tag.count") { perform_enqueued_jobs(only: ImportJob) }
       assert_equal (tag.present? ? "failed" : "complete"), import.reload.status, import.error
-      member.update_columns(role: "member")
+      member.update!(role: "member")
     end
   end
 

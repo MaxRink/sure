@@ -7,6 +7,7 @@ class WiseItemRenderTest < ActiveSupport::TestCase
     Current.reset
     # A connection with no linked accounts shows its sync details to admins only.
     Current.stubs(:user).returns(users(:family_admin))
+    Current.stubs(:family).returns(families(:dylan_family))
     wise_item = wise_items(:one)
     message = I18n.t("wise_items.syncer.fetch_failed", count: 1)
     wise_item.syncs.create!(status: :completed, completed_at: Time.current, sync_stats: {

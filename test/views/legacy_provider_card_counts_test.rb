@@ -413,6 +413,7 @@ class LegacyProviderCardCountsTest < ActiveSupport::TestCase
 
     def render_html(key, item, user:, visible:)
       Current.stubs(:user).returns(users(user))
+      Current.stubs(:family).returns(users(user).family)
       ApplicationController.render(partial: "#{key}_items/#{key}_item", locals: { "#{key}_item": item, visible_accounts: visible })
     end
 
@@ -452,6 +453,7 @@ class LegacyProviderCardCountsTest < ActiveSupport::TestCase
 
     def render_card(key, item, user:, visible:)
       Current.stubs(:user).returns(users(user))
+      Current.stubs(:family).returns(users(user).family)
       html = ApplicationController.render(
         partial: "#{key}_items/#{key}_item",
         locals: { "#{key}_item": item, visible_accounts: visible }
